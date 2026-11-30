@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -15,5 +17,6 @@ public class Pedido {
     private Long clienteId;
     private Long produtoId;
     private Integer quantidade;
+    private BigDecimal precoTotal;
 
 }

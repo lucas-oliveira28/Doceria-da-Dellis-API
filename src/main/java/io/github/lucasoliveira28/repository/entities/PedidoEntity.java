@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -28,5 +30,8 @@ public class PedidoEntity {
 
     @Column(name = "quantidade")
     private Integer quantidade;
+
+    @Column(name = "preco_total", precision = 8, scale = 2)
+    private BigDecimal precoTotal;
 
 }

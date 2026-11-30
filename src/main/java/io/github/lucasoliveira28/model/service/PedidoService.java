@@ -1,11 +1,16 @@
 package io.github.lucasoliveira28.model.service;
 
 import io.github.lucasoliveira28.model.Pedido;
+import io.github.lucasoliveira28.repository.ClienteRepository;
 import io.github.lucasoliveira28.repository.PedidoRepository;
+import io.github.lucasoliveira28.repository.ProdutoRepository;
+import io.github.lucasoliveira28.repository.entities.ClienteEntity;
 import io.github.lucasoliveira28.repository.entities.PedidoEntity;
+import io.github.lucasoliveira28.repository.entities.ProdutoEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,15 +19,18 @@ import java.util.Optional;
 public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
-    private final ClienteService clienteService;
-    private final ProdutoService produtoService;
+    private final ClienteRepository clienteRepository;
+    private final ProdutoRepository produtoRepository;
 
     public Pedido cadastrar(Pedido pedido){
 
+        ProdutoEntity produtoEntity = produtoRepository.getReferenceById(pedido.getProdutoId());
+
+        pedido.setPrecoTotal(produtoEntity.getPreco().multiply(BigDecimal.valueOf(pedido.getQuantidade())));
+
         PedidoEntity pedidoEntity = converter(pedido);
-        
+
         pedidoEntity.getProduto().atualizarEstoque(pedido.getQuantidade());
-        pedidoRepository.save(pedidoEntity);
 
         PedidoEntity pedidoSalvo = pedidoRepository.save(pedidoEntity);
 
@@ -54,15 +62,17 @@ public class PedidoService {
                 .clienteId(pedidoEntity.getCliente().getId())
                 .produtoId(pedidoEntity.getProduto().getId())
                 .quantidade(pedidoEntity.getQuantidade())
+                .precoTotal(pedidoEntity.getPrecoTotal())
                 .build();
     }
 
     private PedidoEntity converter(Pedido pedido){
 
         return PedidoEntity.builder()
-                .cliente(clienteService.converter(clienteService.buscarPorId(pedido.getClienteId())))
-                .produto(produtoService.converter(produtoService.buscarPorId(pedido.getProdutoId())))
+                .cliente(clienteRepository.getReferenceById(pedido.getClienteId()))
+                .produto(produtoRepository.getReferenceById(pedido.getProdutoId()))
                 .quantidade(pedido.getQuantidade())
+                .precoTotal(pedido.getPrecoTotal())
                 .build();
     }
 }
